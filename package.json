@@ -1,0 +1,25 @@
+{
+  "name": "orelyx-verify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checks that an address on Robinhood Chain is the Orelyx Launcher or a coin it launched",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "orelyx-verify": "src/cli.ts" },
+  "scripts": {
+    "verify": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
