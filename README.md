@@ -1,28 +1,32 @@
 # Orelyx verify
 
-Checks that an address on Robinhood Chain is the [Orelyx](https://orelyx.vercel.app) Launcher or a coin that the Launcher
-launched, with the same test that Orelyx runs before it shows a coin as launched on Orelyx.
+Checks that an address on Robinhood Chain (chain ID 4663) is the [Orelyx](https://orelyx.vercel.app) Launcher or a coin
+that the Launcher launched, from your own machine. Nothing is signed or sent.
 
-Anyone can pick an Orelyx-sounding name or copy the events of the Launcher, so names and events prove nothing. This check
+```bash
+git clone https://github.com/Orelyx-apps/verify && cd verify
+npm ci
+npx tsx src/cli.ts <address> [--network mainnet|development]
+```
+
+What it checks:
+
+1. **Code.** The runtime bytecode at the address, read from the RPC of the chosen network.
+2. **Launcher.** The 19 immutable slots (PoolManager, PositionManager, Permit2 and treasury addresses) are zeroed, and the
+   length and the SHA-256 match `src/builds/launcher.json`.
+3. **Coin.** The length and the keccak256 of the code match `src/builds/token.json`. `OrelyxToken` has no immutables, so
+   every coin has the same code.
+4. **The Launcher's record.** `coins(address)` has a creator for the coin. Only a coin that the Launcher itself launched
+   has one, and only those coins have their liquidity held by the Launcher.
+
+Anyone can pick an Orelyx-sounding name or copy the events of the Launcher, so names and events prove nothing: the check
 looks at the code and at the Launcher's own record instead.
-
-## How the check works
-
-| Step | What happens |
-| :--- | :--- |
-| 1 | Read the runtime bytecode at the address from the RPC of the chosen network |
-| 2 | Launcher: zero the 19 immutable slots (PoolManager, PositionManager, Permit2 and treasury addresses) and compare the length and the SHA-256 with `src/builds/launcher.json` |
-| 3 | Coin: compare the length and the keccak256 of the code with `src/builds/token.json`. `OrelyxToken` has no immutables, so every coin has the same code |
-| 4 | Coin: ask the Launcher with `coins(address)`. Only a coin that the Launcher itself launched has a creator there, and only those coins have their liquidity held by the Launcher |
-
-The builds are the ones in [Orelyx-apps/contracts](https://github.com/Orelyx-apps/contracts), where
-`npm run reproduce:onchain` rebuilds them from the source and compares them with the deployed Launcher.
 
 | Result | Meaning |
 | :--- | :--- |
 | Launcher | The code is the Orelyx Launcher |
 | Coin | The code is `OrelyxToken` and the Launcher launched it. The message shows its creator |
-| Token code only | The code is `OrelyxToken`, but the Launcher has no record of it. This is the case on the development network, where the Launcher is not deployed, and for a token deployed outside the Launcher. Nothing locks its liquidity |
+| Token code only | The code is `OrelyxToken`, but the Launcher has no record of it: the development network, where the Launcher is not deployed, or a token deployed outside the Launcher. Nothing locks its liquidity |
 | Not an Orelyx contract | No contract at the address, or another contract |
 
 ## Run
@@ -75,13 +79,11 @@ npm test
 The tests use the creation code of both contracts (`test/fixtures/`) to build real runtimes, and a fake reader instead of
 the network.
 
-## Related
+## More
 
-| Repository | What it holds |
-| :--- | :--- |
-| [contracts](https://github.com/Orelyx-apps/contracts) | The Launcher and token sources and a script that rebuilds their bytecode |
-| [interfaces](https://github.com/Orelyx-apps/interfaces) | The ABIs and the contract addresses |
+- The builds are the ones in [Orelyx-apps/contracts](https://github.com/Orelyx-apps/contracts), where `npm run reproduce:onchain` rebuilds them from the source and compares them with the deployed Launcher.
+- [interfaces](https://github.com/Orelyx-apps/interfaces) holds the ABIs and the contract addresses.
 
 ## License
 
-[MIT](LICENSE)
+MIT
