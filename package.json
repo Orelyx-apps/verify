@@ -12,7 +12,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "viem": "^2.58.10"
+    "viem": "^2.58.15"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
